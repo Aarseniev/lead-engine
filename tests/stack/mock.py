@@ -120,6 +120,8 @@ class Api(BaseHTTPRequestHandler):
             if m and "/values" not in path and self.command == "GET":
                 return self.answer({"sheets": [{"properties": {"sheetId": 0, "title": "Leads", "index": 0, "sheetType": "GRID",
                                                                "gridProperties": {"rowCount": 1000, "columnCount": 26}}}]})
+            if path.endswith("/TestSheet:batchUpdate") and all(set(r) == {"appendDimension"} for r in body["requests"]):
+                return self.answer({})             # room for one more row
             if path.endswith("/values:batchUpdate"):
                 state["input_options"].append(body.get("valueInputOption"))
                 for d in body["data"]:

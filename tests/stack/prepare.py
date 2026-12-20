@@ -30,9 +30,10 @@ def ssl(*a):
 ssl("req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=Test CA", "-keyout", "ca.key", "-out", "ca.pem")
 ssl("req", "-newkey", "rsa:2048", "-nodes", "-subj", "/CN=mock", "-keyout", "server.key", "-out", "server.csr")
 (out / "ext").write_text("subjectAltName=" + ",".join("DNS:" + h for h in (
-    "api.anthropic.com", "api.telegram.org", "graph.facebook.com", "oauth2.googleapis.com", "sheets.googleapis.com")))
+    "api.anthropic.com", "api.telegram.org", "graph.facebook.com", "oauth2.googleapis.com", "sheets.googleapis.com", "mail")))
 ssl("x509", "-req", "-in", "server.csr", "-CA", "ca.pem", "-CAkey", "ca.key", "-CAcreateserial", "-days", "2",
     "-extfile", "ext", "-out", "server.pem")
+ssl("pkcs12", "-export", "-in", "server.pem", "-inkey", "server.key", "-out", "mail.p12", "-passout", "pass:changeit")
 for f in out.iterdir():
     if f.is_file():
         f.chmod(0o644)
