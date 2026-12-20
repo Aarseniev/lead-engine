@@ -282,3 +282,17 @@ def test_weekly_numbers(db):
 def test_text_is_never_run_as_sql(db):
     i = save(db, name="Robert'); drop table leads;--", message="$1 ' \" \\ {{ 1+1 }}")["id"]
     assert status(db, i)["message"] == "$1 ' \" \\ {{ 1+1 }}"
+
+
+def test_demo_page_uses_the_same_score(db):
+    from itertools import product
+
+    from demo.server import score
+    keys = ("kind", "service_fit", "timing", "budget_fit", "decision_maker", "in_area")
+    values = (("lead", "spam"), ("yes", "partly", "no", "unknown"), ("now", "this_month", "later", "unknown"), ("enough", "too_low", "unknown"),
+              ("yes", "no", "unknown"), ("yes", "no", "unknown"))
+    for combo in product(*values):
+        f = dict(zip(keys, combo))
+        for phone in ("", "+15125550100"):
+            r = one(db, "select * from score_facts(%s::jsonb, %s)", json.dumps(f), phone)
+            assert (r["score"], r["grade"], r["reasons"]) == score(f, phone)
