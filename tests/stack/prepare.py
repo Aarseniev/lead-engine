@@ -1,5 +1,5 @@
 """Prepares the test: certificates, test logins and test settings. The workflows stay as they are,
-only the timers of the follow-ups and the weekly report run every minute."""
+only their timers run every few seconds, so the test does not have to wait."""
 import json
 import pathlib
 import shutil
@@ -10,11 +10,11 @@ out = root / "tests/stack/out"
 shutil.rmtree(out, ignore_errors=True)
 (out / "config").mkdir(parents=True)
 shutil.copytree(root / "n8n", out / "n8n")
-for name in ("5-follow-ups.json", "7-weekly-report.json"):
+for name, seconds in {"5-follow-ups.json": 10, "6-google-sheet.json": 15, "7-weekly-report.json": 30}.items():
     w = json.loads((out / "n8n" / name).read_text("utf-8"))
     for n in w["nodes"]:
         if n["type"].endswith("scheduleTrigger"):
-            n["parameters"]["rule"]["interval"] = [{"field": "minutes", "minutesInterval": 1}]
+            n["parameters"]["rule"]["interval"] = [{"field": "seconds", "secondsInterval": seconds}]
     (out / "n8n" / name).write_text(json.dumps(w), "utf-8")
 s = json.loads((root / "config/settings.json").read_text("utf-8"))
 s |= {"team_chat_id": "42", "timezone": "UTC", "work_from_hour": 0, "work_to_hour": 24, "work_days_per_week": 7,

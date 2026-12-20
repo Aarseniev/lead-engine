@@ -221,10 +221,11 @@ wait("it arrives in Telegram", lambda: "MOCK COMMENT" in telegram() and "New lea
 wait("and by email", lambda: any(s.startswith("Leads last week") for s, _ in inbox("owner@example.com")))
 
 title("the mail server is down, then comes back")
-sh("docker", "compose", "stop", "mail")
+box, net = sh("docker", "compose", "ps", "-q", "mail"), sh("docker", "network", "ls", "-q", "--filter", "name=lead-engine_default")
+sh("docker", "network", "disconnect", "-f", net, box)
 now("the form still works", form(email="ivy@customer.test", name="Ivy")[0] == 200)
 wait("sending fails and is remembered", lambda: sql("select state from messages m join leads l on l.id=lead_id where email='ivy@customer.test'") == "failed")
-sh("docker", "compose", "start", "mail")
+sh("docker", "network", "connect", "--alias", "mail", net, box)
 wait("mail is back", lambda: inbox("nobody@customer.test") == [])
 sql("update leads set claimed_until=now() where email='ivy@customer.test'")
 wait("Ivy gets exactly one answer", lambda: len(inbox("ivy@customer.test")) == 1)
