@@ -150,7 +150,7 @@
       "type": "n8n-nodes-base.crypto",
       "typeVersion": 2,
       "position": [
-        220,
+        440,
         400
       ],
       "parameters": {
@@ -170,7 +170,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        440,
+        660,
         400
       ],
       "parameters": {
@@ -205,7 +205,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        660,
+        880,
         560
       ],
       "parameters": {
@@ -222,15 +222,18 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1.1,
       "position": [
-        660,
-        320
+        220,
+        400
       ],
       "parameters": {
         "operation": "fromJson",
         "binaryPropertyName": "data",
         "destinationKey": "event",
-        "options": {}
-      }
+        "options": {
+          "keepSource": "both"
+        }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "id": "fc84d7a1-0ab7-50fc-831f-ed57536c1890",
@@ -743,7 +746,25 @@
       "main": [
         [
           {
+            "node": "Read the event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the event": {
+      "main": [
+        [
+          {
             "node": "Calculate the signature",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Not from Meta",
             "type": "main",
             "index": 0
           }
@@ -765,7 +786,7 @@
       "main": [
         [
           {
-            "node": "Read the event",
+            "node": "What is it?",
             "type": "main",
             "index": 0
           }
@@ -773,17 +794,6 @@
         [
           {
             "node": "Not from Meta",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Read the event": {
-      "main": [
-        [
-          {
-            "node": "What is it?",
             "type": "main",
             "index": 0
           }

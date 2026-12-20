@@ -65,7 +65,15 @@ def send(who, subject, body, **headers):
         s.send_message(m)
 
 
-def wait(what, ok, seconds=150):
+failures = []
+
+
+def bad(what):
+    failures.append(what)
+    print("FAILED:", what, flush=True)
+
+
+def wait(what, ok, seconds=90):
     start = time.time()
     while time.time() - start < seconds:
         try:
@@ -76,12 +84,12 @@ def wait(what, ok, seconds=150):
         except (OSError, imaplib.IMAP4.error, subprocess.CalledProcessError):
             pass
         time.sleep(1)
-    raise SystemExit(f"FAILED: {what}")
+    bad(what)
 
 
 def now(what, ok):
     if not ok:
-        raise SystemExit(f"FAILED: {what}")
+        return bad(what)
     print("   ok ", what, flush=True)
 
 
@@ -135,7 +143,8 @@ now("nobody wrote to them", not inbox("spam@customer.test") and not inbox("boss@
 title("Facebook lead ads")
 q = "meta?hub.mode=subscribe&hub.challenge=777&hub.verify_token="
 now("the address check works", call(SITE + q + "open-sesame") == (200, "777") and call(SITE + q + "wrong")[0] == 403)
-now("a fake event is refused", call(SITE + "meta", ad("5001"), {"X-Hub-Signature-256": "sha256=00"})[0] == 403 and call(SITE + "meta", ad("5001"))[0] == 403)
+now("a fake event is refused", call(SITE + "meta", ad("5001"), {"X-Hub-Signature-256": "sha256=00"})[0] == 403 and call(SITE + "meta", ad("5001"))[0] == 403
+    and call(SITE + "meta", b"{{{", {"Content-Type": "text/plain"})[0] in (400, 403))
 now("a real event is accepted", signed(ad("5001"))[0] == 200)
 now("the same event again is accepted", signed(ad("5001"))[0] == 200)
 wait("Bob gets an answer", lambda: len(inbox("bob@customer.test")) == 1)
@@ -233,4 +242,6 @@ wait("the system works after the restore", lambda: form(email="kim@customer.test
 wait("Kim gets an answer", lambda: len(inbox("kim@customer.test")) == 1)
 now("the mock knew every request", mock()["unknown"] == [] or print(mock()["unknown"]))
 print("leads:", sql("select string_agg(email||' '||status, ', ' order by id) from leads"))
+if failures:
+    raise SystemExit(f"{len(failures)} checks failed: {failures}")
 print("ALL STACK CHECKS PASSED")
