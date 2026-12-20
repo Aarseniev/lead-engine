@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead engine: answers, scores and follows up on every new lead</title>
+<meta name="description" content="An n8n system that answers leads from your website, Facebook ads and email in seconds, scores them, follows up and tells your team.">
+<meta property="og:image" content="https://aarseniev.github.io/lead-engine/assets/cover.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23b63f26'/><path d='M7 22L16 7l9 15z' fill='white'/></svg>">
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <nav class="top"><a class="home" href="#" rel="home">Lead engine</a><span><a href="#try">Try it</a><a href="#results">Results</a><a href="#hire">What you get</a><a href="https://github.com/Aarseniev/lead-engine">Source code</a></span></nav>
+  <h1 class="ts-title">New leads get a personal answer in seconds</h1>
+  <svg class="trowel" viewBox="0 0 300 300" aria-hidden="true">
+    <path d="M192 102 L244 46" stroke="#1c2422" stroke-width="13" fill="none" stroke-linecap="round"/>
+    <path d="M240 50 L284 2" stroke="#1c2422" stroke-width="32" fill="none" stroke-linecap="round"/>
+    <path d="M24 282 Q12 290 18 274 L72 118 Q80 92 108 88 L186 82 Q214 80 214 108 L210 186 Q208 214 182 222 Z" fill="#b63f26"/>
+    <circle cx="124" cy="140" r="11" fill="#fff"/><circle cx="168" cy="136" r="11" fill="#fff"/><circle cx="121" cy="144" r="5" fill="#1c2422"/><circle cx="165" cy="140" r="5" fill="#1c2422"/>
+    <path d="M128 172 Q150 188 172 166" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>
+  </svg>
+  <div class="say"><p>An AI assistant reads each request from your website, Facebook ads and email. It replies, scores the lead, follows up and tells your team.</p>
+  <a class="button" href="#try">Send a test lead</a></div>
+  <div class="spread"><svg viewBox="0 0 620 120" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#b9beb6" stroke-width="9" stroke-linecap="round"><path d="M616 14C470 2 420 40 300 30S120 10 8 34"/><path d="M618 36C480 26 420 62 300 52S120 34 4 56"/><path d="M618 58C480 50 420 84 300 74S120 58 4 78"/><path d="M614 80C480 74 420 106 300 96S120 82 10 100"/></g></svg>
+  <dl class="slip"><div><dt>Megan, new kitchen</dt><dd>95 of 100, hot</dd></div><div><dt>Personal reply written</dt><dd>in 2.9 seconds</dd></div></dl></div>
+</div></header>
+
+<section class="problem"><div class="wrap">
+  <h2 class="ts-title">Leads go cold while you are at work</h2>
+  <p>A homeowner writes to three companies. You are on a job, so you answer in the evening. By then another company may have called.</p>
+  <p>Some requests sit in the inbox, some in Facebook. Nobody remembers to write a second time, and nobody knows which lead to call first.</p>
+</div></section>
+
+<section class="try" id="try"><div class="wrap">
+  <header><h2 class="ts-title">Write to a renovation company</h2><p>Quillstone Renovations is fictional. Pick a recorded message, or write your own and the real AI answers it now. Nothing is emailed or saved. Please don't enter personal data.</p></header>
+  <div class="desk">
+    <div class="inbox"><h3>Recorded messages</h3><div id="picks"></div></div>
+    <form id="write"><label for="msg">The customer writes</label><textarea id="msg" maxlength="1000" rows="7" required minlength="3"></textarea><div class="go"><button class="button" type="submit">Send to the AI</button><span id="state" role="status"></span></div></form>
+    <div class="out" aria-live="polite">
+      <div class="score"><b id="points"></b><span id="grade"></span><ul id="why"></ul></div>
+      <div class="reply"><h3 id="subject"></h3><p id="body"></p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="week" id="replay"><div class="wrap">
+  <header><h2 class="ts-title">One lead, from the first message to the call</h2><p>The message, the score and the first reply are from my test with the real AI. The later steps show what the system does when a customer stays silent, with its real texts.</p></header>
+  <div class="panes">
+    <div class="pane" data-pane="chat"><h3>The customer</h3></div>
+    <div class="pane" data-pane="act"><h3>The system</h3></div>
+    <div class="pane" data-pane="own"><h3>Your team in Telegram</h3></div>
+  </div>
+  <div class="controls"><button type="button">Play</button><input type="range" min="0" value="1" aria-label="Step of the replay"></div>
+</div></section>
+
+<section class="flow" id="how"><div class="wrap">
+  <h2 class="ts-title">Every lead is saved before anything else happens</h2>
+  <p>Claude reads the message and fills in facts. Plain rules turn the facts into a score, so you can see why a lead is hot and change the points yourself.</p>
+  <svg class="wide" viewBox="0 0 1116 400" role="img" aria-label="Website form, Facebook and Instagram ads and the email inbox save leads in Postgres. Claude reads the message and writes a reply, rules give the score. Then the system emails the customer, alerts the team in Telegram, updates a Google Sheet and follows up until the customer answers.">
+    <path d="M220 55H270V200H330M220 200H330M220 345H270V200M520 200H590M780 200H798M798 200V45H846M798 200V150H846M798 200V250H846M798 200V355H846"/>
+    <rect y="20" width="220" height="70" rx="8"/><text x="20" y="61">Website form</text><rect y="165" width="220" height="70" rx="8"/><text x="20" y="206">Facebook, Instagram</text><rect y="310" width="220" height="70" rx="8"/><text x="20" y="351">Email inbox</text>
+    <rect class="core" x="330" y="125" width="190" height="150" rx="8"/><text class="c" x="350" y="168" style="font-size:21px">Postgres</text><text class="c s" x="350" y="200">saves the lead once,</text><text class="c s" x="350" y="221">remembers every</text><text class="c s" x="350" y="242">message and step</text>
+    <rect class="core" x="590" y="125" width="190" height="150" rx="8"/><text class="c" x="610" y="168" style="font-size:21px">Claude + rules</text><text class="c s" x="610" y="200">facts and reply by AI,</text><text class="c s" x="610" y="221">score by fixed points,</text><text class="c s" x="610" y="242">daily cost limit</text>
+    <rect class="end" x="846" y="10" width="270" height="70" rx="8"/><text x="866" y="51">Reply by email</text><rect class="end" x="846" y="115" width="270" height="70" rx="8"/><text x="866" y="156">Alert in Telegram</text><rect class="end" x="846" y="215" width="270" height="70" rx="8"/><text x="866" y="256">Google Sheet, weekly report</text><rect class="end" x="846" y="320" width="270" height="70" rx="8"/><text x="866" y="361">Follow-ups until they answer</text>
+  </svg>
+  <svg class="tall" viewBox="0 0 360 640" aria-hidden="true"><path d="M180 52V64M180 116V128M180 180V200M180 300V316M180 416V432M180 484V496M180 536V548M180 588V600"/>
+    <rect width="360" height="52" rx="8"/><text x="18" y="32">Website form</text><rect y="64" width="360" height="52" rx="8"/><text x="18" y="96">Facebook, Instagram</text><rect y="128" width="360" height="52" rx="8"/><text x="18" y="160">Email inbox</text>
+    <rect class="core" y="200" width="360" height="100" rx="8"/><text class="c" x="18" y="240" style="font-size:21px">Postgres</text><text class="c s" x="18" y="270">saves the lead once, plans each step</text>
+    <rect class="core" y="316" width="360" height="100" rx="8"/><text class="c" x="18" y="356" style="font-size:21px">Claude + rules</text><text class="c s" x="18" y="386">facts and reply by AI, score by points</text>
+    <rect class="end" x="1" y="432" width="358" height="52" rx="8"/><text x="18" y="464">Reply by email</text><rect class="end" x="1" y="496" width="358" height="40" rx="8"/><text x="18" y="522">Alert in Telegram</text><rect class="end" x="1" y="548" width="358" height="40" rx="8"/><text x="18" y="574">Google Sheet, weekly report</text><rect class="end" x="1" y="600" width="358" height="39" rx="8"/><text x="18" y="625">Follow-ups until they answer</text></svg>
+</div></section>
+
+<section class="sheet"><div class="wrap">
+  <h2 class="ts-title">Your team knows who to call first</h2>
+  <div class="scroll" tabindex="0" role="region" aria-label="Example of the Google Sheet"><table><thead><tr><th>Name</th><th>Source</th><th>Need</th><th>Score</th><th>Grade</th><th>Result</th></tr></thead><tbody>
+    <tr><td>Megan Ortiz</td><td>Website</td><td>Full kitchen renovation in Round Rock, budget about 45,000 dollars</td><td>95</td><td>hot</td><td>won</td></tr>
+    <tr><td>Lucía</td><td>Website</td><td>Full bathroom renovation in her Austin home, starting soon</td><td>95</td><td>hot</td><td></td></tr>
+    <tr><td>Luis Ramos</td><td>Facebook ad</td><td>Full kitchen renovation in Round Rock, starting within two weeks</td><td>85</td><td>hot</td><td></td></tr>
+    <tr><td>Helen Ward</td><td>Email</td><td>Full bathroom renovation in San Marcos, quote, start this month</td><td>85</td><td>hot</td><td></td></tr>
+    <tr><td>No name</td><td>Website</td><td>Roof replacement quote in Austin after storm damage</td><td>5</td><td>cold</td><td>lost</td></tr>
+  </tbody></table></div>
+  <p>An example with test leads. Needs and scores come from the recorded AI answers. Your team writes “won” or “lost” in the last column, the follow-ups stop, and the result goes into the Monday report.</p>
+</div></section>
+
+<section class="results" id="results"><div class="wrap">
+  <h2 class="ts-title">What I measured</h2>
+  <div class="big"><p><b>79 of 80</b>messages sorted correctly into sales request, spam and other</p>
+  <dl><div><dt>275 of 282</dt><dd>facts read correctly, such as budget, timing and area</dd></div><div><dt>62 of 63</dt><dd>replies passed all checks</dd></div><div><dt>1.9 s</dt><dd>usual time to read a message and write the reply, 95% within 2.9 s</dd></div><div><dt>$0.0003</dt><dd>AI cost per message, about 32 cents for 1,000</dd></div></dl></div>
+  <div class="how"><p>I wrote 80 messages to a fictional company, with the right answers, and ran them against the real Claude API (claude-haiku-5-5) on December 20, 2026. A program compares the facts and checks each reply: length, name, no invented prices or promises, no reply to spam. Time is measured from the request to the full answer on my own computer.</p>
+  <p>I used 60 messages to improve the instructions. The other 20 were new and ran once: all 20 were sorted correctly, and 63 of 66 facts were right. The one wrong sort was a message that tried to trick the AI into confirming a $500 kitchen. It was treated as spam. This is a test set, not data from a real business. <a href="https://github.com/Aarseniev/lead-engine/tree/main/evals">See every message and answer</a></p></div>
+</div></section>
+
+<section class="break"><div class="wrap">
+  <h2 class="ts-title">When a service goes down, the lead stays</h2>
+  <p>The whole system starts on a clean server after each change and goes through these cases. Claude, Telegram, Facebook, Google and the mail server are stand-ins in this test.</p>
+  <dl>
+    <div><dt>Claude does not answer</dt><dd>The lead waits and is tried again. After 4 tries your team gets it to answer by hand.</dd></div>
+    <div><dt>The mail server is down</dt><dd>The reply goes out later, exactly once.</dd></div>
+    <div><dt>Telegram is down</dt><dd>The alert comes by email.</dd></div>
+    <div><dt>The same form or ad arrives twice</dt><dd>One lead, one reply.</dd></div>
+    <div><dt>The customer answers or writes STOP</dt><dd>Follow-ups stop and your team reads the message.</dd></div>
+    <div><dt>The server is lost</dt><dd>A daily backup brings back all leads. The test restores one each time.</dd></div>
+  </dl>
+</div></section>
+
+<section class="two"><div class="wrap">
+  <div><h2 class="ts-title">Full system or small start</h2><p>The n8n version runs on your own server. The Make.com version is one scenario for a business that wants to start small.</p><p>The Make file is built from the same instructions and checked by tests, but I have not run it in a live Make account yet.</p></div>
+  <table><thead><tr><th></th><th>n8n</th><th>Make</th></tr></thead><tbody>
+    <tr><td>Website form</td><td>yes</td><td>yes</td></tr><tr><td>AI reply, score, sheet, alert</td><td>yes</td><td>yes</td></tr><tr><td>Facebook ads and email inbox</td><td>yes</td><td>can be added</td></tr><tr><td>Follow-ups by email and WhatsApp</td><td>yes</td><td>no</td></tr><tr><td>Weekly report</td><td>yes</td><td>no</td></tr><tr><td>Daily limit on AI cost</td><td>yes</td><td>no</td></tr><tr><td>Server needed</td><td>yes</td><td>no</td></tr>
+  </tbody></table>
+</div></section>
+
+<section class="two cost"><div class="wrap">
+  <div><h2 class="ts-title">Monthly running costs</h2><p>You pay these services directly, in your own accounts. Prices were checked in December 2026 and can change.</p></div>
+  <table><tbody>
+    <tr><td>Claude, 1,000 leads like the test messages</td><td>about $0.32</td></tr><tr><td>Small server with 4 GB of memory or more</td><td>from about $10</td></tr><tr><td>n8n, self-hosted</td><td>$0</td></tr><tr><td>Google Sheets, Telegram, your own mailbox</td><td>$0 extra</td></tr><tr><td>WhatsApp follow-ups, if you want them</td><td>Meta charges per message</td></tr>
+  </tbody></table>
+</div></section>
+
+<section class="stack"><div class="wrap">
+  <h2 class="ts-title">Built with</h2>
+  <p>n8n with a queue and a separate worker, Claude API, Postgres, Redis, Docker Compose, Caddy for HTTPS, Google Sheets, Telegram, Meta Lead Ads, WhatsApp Cloud API, SMTP and IMAP, Make.com.</p>
+  <p class="soft">The AI on this page is live. Email, Telegram, Meta, WhatsApp and Google are built and tested with stand-ins. They go live in your accounts.</p>
+</div></section>
+
+<section class="hire" id="hire"><div class="wrap">
+  <h2 class="ts-title">What you get if you hire me</h2>
+  <ol>
+    <li><b>A short plan and a fixed price first</b>You know what will be built and what it costs before work starts.</li>
+    <li><b>Replies in your words</b>Your services, prices, area and rules. You choose the points for the score.</li>
+    <li><b>Everything in your accounts</b>Server, n8n, Google and Claude belong to you. You get all workflow files.</li>
+    <li><b>A test with your kind of leads</b>We agree on example messages, and you see the answers before launch.</li>
+    <li><b>A setup guide and a short video</b>Your team can change texts and settings without me.</li>
+    <li><b>14 days of free fixes</b>If something does not work as agreed after delivery, I fix it.</li>
+  </ol>
+  <p class="ask">Send me a message on Upwork. Tell me where your leads come from and how you answer them today.</p>
+</div></section>
+<footer><div class="wrap">Quillstone Renovations and all people on this page are fictional. <a href="https://github.com/Aarseniev/lead-engine">Source code and setup guide on GitHub</a></div></footer>
+<script src="examples.js" defer></script>
+<script src="page.js" defer></script>
+</body>
+</html>
