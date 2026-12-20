@@ -220,7 +220,7 @@
         "resource": "message",
         "operation": "sendTemplate",
         "phoneNumberId": "={{ $('Settings').first().json.whatsapp_phone_number_id }}",
-        "recipientPhoneNumber": "={{ $json.phone }}",
+        "recipientPhoneNumber": "={{ $json.phone.replace(/\\D/g, '') }}",
         "template": "={{ $json.body + '|' + $('Settings').first().json.whatsapp_template_language }}",
         "components": {
           "component": [

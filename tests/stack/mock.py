@@ -102,6 +102,8 @@ class Api(BaseHTTPRequestHandler):
         if host == "api.telegram.org":
             if "telegram" in state["down"]:
                 return self.answer({"ok": False, "description": "down"}, 500)
+            if not body.get("text"):
+                return self.answer({"ok": False, "description": "Bad Request: message text is empty"}, 400)
             state["telegram"].append(body)
             return self.answer({"ok": True, "result": {"message_id": 1}})
         if host == "graph.facebook.com":

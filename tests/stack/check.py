@@ -166,7 +166,7 @@ now("with name and signature", "Hi Ann," in inbox("ann@customer.test")[1][1] and
 wait("next step is planned", lambda: sql("select next_step, next_at > now()+interval '2 days' from leads where email='ann@customer.test'") == "2|t")
 sql("update leads set next_at=now() where email='ann@customer.test'")
 wa = wait("Ann gets the WhatsApp template", lambda: mock()["whatsapp"])[0]
-now("right template and number", wa["template"]["name"] == "lead_follow_up" and wa["to"].endswith("15125550110") and "Ann" in json.dumps(wa))
+now("right template and number", wa["template"]["name"] == "lead_follow_up" and wa["to"] == "15125550110" and "Ann" in json.dumps(wa))
 wait("last step is planned", lambda: sql("select next_step from leads where email='ann@customer.test'") == "3")
 now("Ann answers on WhatsApp", signed(whatsapp("15125550110", "Yes, call me"))[0] == 200)
 wait("her follow-ups stop", lambda: status("ann@customer.test") == "replied")

@@ -480,7 +480,7 @@
       ],
       "parameters": {
         "errorType": "errorMessage",
-        "errorMessage": "=A Meta lead could not be read or saved. Meta will send it again. {{ $json.error?.message ?? '' }}"
+        "errorMessage": "=A Meta lead could not be read or saved. Meta will send it again. {{ $json.error?.message ?? $json.error ?? '' }}"
       }
     },
     {
@@ -553,7 +553,7 @@
         "operation": "executeQuery",
         "query": "select * from crm.incoming($1::jsonb)",
         "options": {
-          "queryReplacement": "={{ [JSON.stringify({ channel: 'whatsapp', external_id: $json.messages.id, from: $json.messages.from, body: $json.messages.text?.body ?? $json.messages.button?.text ?? '(' + $json.messages.type + ')' })] }}"
+          "queryReplacement": "={{ [JSON.stringify({ channel: 'whatsapp', external_id: $json.id, from: $json.from, body: $json.text?.body ?? $json.button?.text ?? '(' + $json.type + ')' })] }}"
         }
       },
       "retryOnFail": true,
@@ -647,7 +647,7 @@
         "resource": "message",
         "operation": "sendMessage",
         "chatId": "={{ $json.team_chat_id }}",
-        "text": "={{ (({ opt_out: 'Asked us to stop: ', unknown: 'WhatsApp from a new number: ' }[$json.what] ?? 'Customer replied on WhatsApp: ') + ($json.name ?? '') + ', +' + $('Each message').item.json.messages.from + '\\n\\n' + $json.body).slice(0, 3500).replaceAll('&', '&amp;').replaceAll('<', '&lt;') }}",
+        "text": "={{ (({ opt_out: 'Asked us to stop: ', unknown: 'WhatsApp from a new number: ' }[$json.what] ?? 'Customer replied on WhatsApp: ') + ($json.name ?? '') + ', +' + $('Each message').item.json.from + '\\n\\n' + $json.body).slice(0, 3500).replaceAll('&', '&amp;').replaceAll('<', '&lt;') }}",
         "additionalFields": {
           "appendAttribution": false,
           "parse_mode": "HTML"
@@ -674,7 +674,7 @@
         "toEmail": "={{ $('Team').first().json.owner_email }}",
         "subject": "Telegram is down. Message for you",
         "emailFormat": "text",
-        "text": "={{ ({ opt_out: 'Asked us to stop: ', unknown: 'WhatsApp from a new number: ' }[$('Team').item.json.what] ?? 'Customer replied on WhatsApp: ') + ($('Team').item.json.name ?? '') + ', +' + $('Each message').item.json.messages.from + '\\n\\n' + $('Team').item.json.body }}",
+        "text": "={{ ({ opt_out: 'Asked us to stop: ', unknown: 'WhatsApp from a new number: ' }[$('Team').item.json.what] ?? 'Customer replied on WhatsApp: ') + ($('Team').item.json.name ?? '') + ', +' + $('Each message').item.json.from + '\\n\\n' + $('Team').item.json.body }}",
         "options": {
           "appendAttribution": false
         }
