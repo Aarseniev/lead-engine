@@ -16,7 +16,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
-from cases import CASES
+from cases import CASES, FRESH
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -89,11 +89,12 @@ def run(case: dict, api_key: str) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--fresh", action="store_true", help="run the 20 messages that were not used to improve the instructions")
     ap.add_argument("--only", default="", help="run the cases whose id contains this text")
     args = ap.parse_args()
     k = key()
     with ThreadPoolExecutor(6) as pool:
-        results = list(pool.map(lambda c: run(c, k), [c for c in CASES if args.only in c["id"]]))
+        results = list(pool.map(lambda c: run(c, k), [c for c in (FRESH if args.fresh else CASES) if args.only in c["id"]]))
     for r in results:
         if not r["ok"]:
             print(f"\n{r['id']}: {r['wrong_facts']} {r['reply_problems']}\n  > {r['message'][:200]}\n  < {r.get('answer', {}).get('reply_body', '')}")
@@ -110,7 +111,7 @@ def main() -> None:
     print("\n" + json.dumps(summary, indent=2))
     if not args.only:
         (ROOT / "evals/results").mkdir(parents=True, exist_ok=True)
-        (ROOT / "evals/results/latest.json").write_text(json.dumps({"summary": summary, "messages": results}, indent=1, ensure_ascii=False) + "\n", "utf-8", newline="\n")
+        (ROOT / "evals/results" / ("fresh.json" if args.fresh else "latest.json")).write_text(json.dumps({"summary": summary, "messages": results}, indent=1, ensure_ascii=False) + "\n", "utf-8", newline="\n")
 
 
 if __name__ == "__main__":
