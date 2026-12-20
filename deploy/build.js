@@ -26,6 +26,7 @@ const loginFor = { postgres: 'postgres', telegram: 'telegramApi', emailSend: 'sm
   facebookGraphApi: 'facebookGraphApi', whatsApp: 'whatsAppApi', googleSheets: 'googleApi', httpRequest: 'anthropicApi' };
 const optional = new Set(['whatsAppApi']);          // follow-ups work without it as long as nobody agreed to WhatsApp
 
+const ready = [];
 const out = '/tmp/build';
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out + '/workflows', { recursive: true, mode: 0o700 });
@@ -43,5 +44,8 @@ for (const file of fs.readdirSync('/setup/n8n').filter((f) => f.endsWith('.json'
   }
   fs.writeFileSync(`${out}/workflows/${w.id}.json`, JSON.stringify(w));
   if (missing.size) console.error(`  off: ${w.name} (not set in .env: ${[...missing].join(', ')})`);
-  else console.log(w.id);
+  else ready.push(w.id);
 }
+// n8n switches a workflow on only after the workflows it calls
+const first = ['LeadErrors000001', 'LeadAnswer000001'];
+console.log([...first.filter((id) => ready.includes(id)), ...ready.filter((id) => !first.includes(id))].join('\n'));
