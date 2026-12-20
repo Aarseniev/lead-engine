@@ -1,0 +1,30 @@
+{
+  "team_chat_id": "PASTE_TELEGRAM_CHAT_ID",
+  "from_email": "Quillstone Renovations <hello@example.com>",
+  "owner_email": "owner@example.com",
+  "signature": [
+    "Quillstone Renovations",
+    "+1 (512) 555-0177",
+    "100 Example Street, Austin, TX",
+    "",
+    "If you do not want more emails from us, reply STOP."
+  ],
+  "about_business": [
+    "Quillstone Renovations, a kitchen and bathroom renovation company in Austin, Texas.",
+    "Services: full kitchen renovation, full bathroom renovation, tiling, countertop replacement, walk-in showers.",
+    "Not offered: roofing, new houses, painting only, furniture, commercial buildings.",
+    "Area: Austin and places up to 40 miles away, such as Round Rock, Cedar Park, Pflugerville, Georgetown, San Marcos.",
+    "Typical prices: full kitchen 25,000 to 60,000 dollars, full bathroom 12,000 to 30,000 dollars, walk-in shower 6,000 to 14,000 dollars, countertops 3,000 to 9,000 dollars, tiling from 2,000 dollars.",
+    "First step: a free 20 minute call, then a free visit to measure. The written quote comes within 5 working days after the visit.",
+    "Office hours: Monday to Friday, 9:00 to 18:00. Phone: +1 (512) 555-0177."
+  ],
+  "timezone": "America/Chicago",
+  "work_from_hour": 9,
+  "work_to_hour": 18,
+  "work_days_per_week": 5,
+  "daily_ai_budget_dollars": 1,
+  "sheet_id": "PASTE_GOOGLE_SHEET_ID",
+  "whatsapp_phone_number_id": "PASTE_PHONE_NUMBER_ID",
+  "whatsapp_template_language": "en_US",
+  "meta_verify_word": "CHOOSE_ANY_WORD"
+}

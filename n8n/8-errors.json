@@ -1,0 +1,148 @@
+{
+  "id": "LeadErrors000001",
+  "name": "Leads 8: error alerts",
+  "nodes": [
+    {
+      "id": "c04ce67f-5af8-5ba6-ba16-ad67a00bb47a",
+      "name": "Workflow failed",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "6ceba1f9-0d0a-56d0-b9e8-21d5bcb1962f",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        100
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cc48ba67-e108-5964-97c3-43af7b3aa495",
+              "name": "team_chat_id",
+              "value": "PASTE_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "f7fa3f87-2baf-5c1b-aab8-581bc6c009b2",
+              "name": "from_email",
+              "value": "Quillstone Renovations <hello@example.com>",
+              "type": "string"
+            },
+            {
+              "id": "97623b65-8244-5fd8-ae41-0384067999ad",
+              "name": "owner_email",
+              "value": "owner@example.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "notes": "Edit these values once. Passwords go into Credentials.",
+      "notesInFlow": true
+    },
+    {
+      "id": "64f6d6c2-a0bd-52e2-b57e-7040f2ad18cc",
+      "name": "Alert in Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        100
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Settings').first().json.team_chat_id }}",
+        "text": "={{ ('Workflow failed: ' + $('Workflow failed').first().json.workflow.name + '\\nStep: ' + ($('Workflow failed').first().json.execution?.lastNodeExecuted || 'start') + '\\nError: ' + ($('Workflow failed').first().json.execution?.error?.message || $('Workflow failed').first().json.trigger?.error?.message || 'unknown') + '\\n' + ($('Workflow failed').first().json.execution?.url || '')).slice(0, 3500).replaceAll('&', '&amp;').replaceAll('<', '&lt;') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "b9487ed9-170c-50b4-834d-4c03a1be0362",
+      "name": "Email if Telegram is down",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        680,
+        200
+      ],
+      "parameters": {
+        "resource": "email",
+        "operation": "send",
+        "fromEmail": "={{ $('Settings').first().json.from_email }}",
+        "toEmail": "={{ $('Settings').first().json.owner_email }}",
+        "subject": "=Workflow failed: {{ $('Workflow failed').first().json.workflow.name }}",
+        "emailFormat": "text",
+        "text": "={{ 'Workflow failed: ' + $('Workflow failed').first().json.workflow.name + '\\nStep: ' + ($('Workflow failed').first().json.execution?.lastNodeExecuted || 'start') + '\\nError: ' + ($('Workflow failed').first().json.execution?.error?.message || $('Workflow failed').first().json.trigger?.error?.message || 'unknown') + '\\n' + ($('Workflow failed').first().json.execution?.url || '') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Workflow failed": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Alert in Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert in Telegram": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Email if Telegram is down",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Chicago",
+    "saveDataSuccessExecution": "all"
+  },
+  "pinData": {}
+}

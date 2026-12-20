@@ -1,0 +1,453 @@
+{
+  "id": "LeadSheet0000001",
+  "name": "Leads 6: Google Sheet",
+  "nodes": [
+    {
+      "id": "7bbfc8e9-d771-52b0-a0f2-4679f7d9dd68",
+      "name": "Every 2 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dc8c82d6-87eb-5225-9d2d-67b5a687917b",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        200
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8109f06f-c7cd-5e0e-bcd1-0e72eb985c21",
+              "name": "sheet_id",
+              "value": "PASTE_GOOGLE_SHEET_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "notes": "Edit these values once. Passwords go into Credentials.",
+      "notesInFlow": true
+    },
+    {
+      "id": "761dfea5-87c5-5c8b-963d-ea2fde3fadc1",
+      "name": "Changed leads",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        440,
+        80
+      ],
+      "parameters": {
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "select * from crm.to_sync",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "notes": "If Google is down, the rows wait here.",
+      "notesInFlow": true
+    },
+    {
+      "id": "0a365f15-da23-5c32-907a-84f0fc028b16",
+      "name": "Write to the sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        680,
+        80
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Settings').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "operation": "appendOrUpdate",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "ID"
+          ],
+          "value": {
+            "ID": "={{ $json.id ?? '' }}",
+            "Date": "={{ $json.created ?? '' }}",
+            "Source": "={{ $json.source ?? '' }}",
+            "Name": "={{ $json.name ?? '' }}",
+            "Email": "={{ $json.email ?? '' }}",
+            "Phone": "={{ $json.phone ?? '' }}",
+            "Status": "={{ $json.status ?? '' }}",
+            "Score": "={{ $json.score ?? '' }}",
+            "Grade": "={{ $json.grade ?? '' }}",
+            "Why": "={{ $json.reasons ?? '' }}",
+            "Need": "={{ $json.need ?? '' }}",
+            "Message": "={{ $json.message ?? '' }}",
+            "Seconds to first reply": "={{ $json.reply_seconds ?? '' }}"
+          },
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Score",
+              "displayName": "Score",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Grade",
+              "displayName": "Grade",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Why",
+              "displayName": "Why",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Need",
+              "displayName": "Need",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Seconds to first reply",
+              "displayName": "Seconds to first reply",
+              "type": "string",
+              "required": false,
+              "display": true,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "notes": "RAW: text from customers can never run as a formula.",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "notesInFlow": true
+    },
+    {
+      "id": "9741ea84-ae6e-504b-aa7b-f4a5fe7fc343",
+      "name": "Remember the copy",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        920,
+        80
+      ],
+      "parameters": {
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "update crm.leads set crm_synced_at = $2::timestamptz where id = $1::bigint",
+        "options": {
+          "queryReplacement": "={{ [$('Changed leads').item.json.id, $('Changed leads').item.json.version] }}"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "be12971b-549d-5679-b1f5-d0af538dd5cb",
+      "name": "Read the sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        440,
+        320
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Settings').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "operation": "read",
+        "filtersUI": {},
+        "options": {}
+      },
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "bca3104d-9a0a-5d99-a198-bafb2b53245e",
+      "name": "Won or lost?",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        680,
+        320
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a1634fb2-768d-5666-8ec2-62e03b336146",
+              "leftValue": "={{ ['won', 'lost'].includes(String($json.Result ?? '').trim().toLowerCase()) && Number($json.ID) > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "notes": "Your team writes won or lost in the column Result.",
+      "notesInFlow": true
+    },
+    {
+      "id": "7b6a73b0-315e-5e53-b77a-45b5c0121c5f",
+      "name": "Save the result",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        920,
+        320
+      ],
+      "parameters": {
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "update crm.leads set status = $2, next_at = null where id = $1::bigint and status <> $2",
+        "options": {
+          "queryReplacement": "={{ [Number($json.ID), String($json.Result).trim().toLowerCase()] }}"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Every 2 minutes": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Changed leads",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read the sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Changed leads": {
+      "main": [
+        [
+          {
+            "node": "Write to the sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write to the sheet": {
+      "main": [
+        [
+          {
+            "node": "Remember the copy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the sheet": {
+      "main": [
+        [
+          {
+            "node": "Won or lost?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Won or lost?": {
+      "main": [
+        [
+          {
+            "node": "Save the result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Chicago",
+    "saveDataSuccessExecution": "all",
+    "errorWorkflow": "LeadErrors000001"
+  },
+  "pinData": {}
+}

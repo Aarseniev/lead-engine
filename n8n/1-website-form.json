@@ -1,0 +1,280 @@
+{
+  "id": "LeadWebForm00001",
+  "name": "Leads 1: website form",
+  "nodes": [
+    {
+      "id": "6de76765-4611-528a-9ba9-1dc5ebc87785",
+      "name": "Website form",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "webhookId": "595e55a8-7d41-59a2-9ece-7a614cd7531f"
+    },
+    {
+      "id": "4ad276a8-e17f-53d3-ae2c-f61063ed65d8",
+      "name": "Is the form complete?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        220,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8bfa262c-cad6-5575-9f39-e269af421484",
+              "leftValue": "={{ /^\\S+@\\S+\\.\\S+$/.test(String($json.body.email ?? '').trim()) && String($json.body.email).length <= 200 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "171a1183-8eca-59af-8ddc-c61d50474feb",
+              "leftValue": "={{ String($json.body.message ?? '').trim().length > 2 && String($json.body.message).length <= 8000 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "466669ab-2a0c-5258-ae8a-c0d9774d8b5e",
+              "leftValue": "={{ !$json.body.website }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "notes": "'website' is a hidden field. Only robots fill it in.",
+      "notesInFlow": true
+    },
+    {
+      "id": "cea5b6cd-ee34-50de-999e-1faced539dfc",
+      "name": "Save the lead",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        460,
+        100
+      ],
+      "parameters": {
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "select * from crm.save_lead($1::jsonb)",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify({ source: 'web_form', external_id: String($json.body.form_id ?? ''), name: String($json.body.name ?? ''), email: String($json.body.email), phone: String($json.body.phone ?? ''), message: String($json.body.message), whatsapp_ok: $json.body.whatsapp_ok === true || $json.body.whatsapp_ok === 'on' })] }}"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "cc65a754-eccd-505a-b9f3-4c314794cea9",
+      "name": "Thank you",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        700,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": true, \"message\": \"Thank you. We will write to you in a few minutes.\" }",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "9791e723-f30a-56c8-9e69-e4e28c4d967b",
+      "name": "Answer now",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        940,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "LeadAnswer000001"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "notes": "Starts the answer at once. If this start is missed, the answer workflow looks for new leads every minute.",
+      "notesInFlow": true
+    },
+    {
+      "id": "6135dbbb-4879-5230-a96f-cbe034c665c2",
+      "name": "Please try again",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        700,
+        200
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": false, \"message\": \"Something went wrong on our side. Please send the form again in a minute or call us.\" }",
+        "options": {
+          "responseCode": 503
+        }
+      }
+    },
+    {
+      "id": "1b32933f-7e6d-5467-be84-60addff78a3a",
+      "name": "Tell the team the form is broken",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        940,
+        200
+      ],
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "=A website lead could not be saved: {{ $json.error?.message ?? $json.error ?? 'unknown error' }}"
+      }
+    },
+    {
+      "id": "f4d0e96e-51f9-550f-bbab-b49cf32912f2",
+      "name": "Form is not complete",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        460,
+        340
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": false, \"message\": \"Please enter a valid email address and a short message.\" }",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Website form": {
+      "main": [
+        [
+          {
+            "node": "Is the form complete?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is the form complete?": {
+      "main": [
+        [
+          {
+            "node": "Save the lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Form is not complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save the lead": {
+      "main": [
+        [
+          {
+            "node": "Thank you",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Please try again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Thank you": {
+      "main": [
+        [
+          {
+            "node": "Answer now",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Please try again": {
+      "main": [
+        [
+          {
+            "node": "Tell the team the form is broken",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Chicago",
+    "saveDataSuccessExecution": "all",
+    "errorWorkflow": "LeadErrors000001"
+  },
+  "pinData": {}
+}

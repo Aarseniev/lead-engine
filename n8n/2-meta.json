@@ -1,0 +1,985 @@
+{
+  "id": "LeadMeta00000001",
+  "name": "Leads 2: Facebook, Instagram and WhatsApp",
+  "nodes": [
+    {
+      "id": "e1e73dfe-a5a8-56e2-b52a-b2e2db11df87",
+      "name": "Meta checks the address",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "meta",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "0cf1820a-6100-5ec9-afa3-9fedbfceb04c",
+      "notes": "Runs once, when you connect the app.",
+      "notesInFlow": true
+    },
+    {
+      "id": "765d931f-a3d1-5837-a81c-c370c3428f84",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a3aa23ed-a7bf-56b0-9537-a648b17ee4c0",
+              "name": "meta_verify_word",
+              "value": "CHOOSE_ANY_WORD",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "notes": "Edit these values once. Passwords go into Credentials.",
+      "notesInFlow": true
+    },
+    {
+      "id": "2e521d83-a5b5-5725-8b42-3c66ba6798fe",
+      "name": "Right word?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "fa8014f6-20f9-5ca6-b9e7-cb2c34e2a6ea",
+              "leftValue": "={{ $json.query['hub.verify_token'] === $json.meta_verify_word && $json.meta_verify_word !== 'CHOOSE_ANY_WORD' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "4727921e-3459-58b3-ab21-b065449f2a7e",
+      "name": "Confirm",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        660,
+        -80
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "f14eb917-1896-5a78-9fb3-23da90d9d70a",
+      "name": "Refuse",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        660,
+        80
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": false }",
+        "options": {
+          "responseCode": 403
+        }
+      }
+    },
+    {
+      "id": "1feed185-f32f-5a96-b912-1dbff3ab8e11",
+      "name": "Event from Meta",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        400
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "meta",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "webhookId": "ef9afb87-438d-5136-affe-a55514bfa726"
+    },
+    {
+      "id": "b6b3ddab-3b75-5539-b28f-d24e16aa2f03",
+      "name": "Calculate the signature",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        220,
+        400
+      ],
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "binaryData": true,
+        "binaryPropertyName": "data",
+        "dataPropertyName": "signature",
+        "encoding": "hex"
+      },
+      "notes": "Uses the App Secret from your Meta app.",
+      "notesInFlow": true
+    },
+    {
+      "id": "91d0532c-7e32-511e-b568-e83d8a43b500",
+      "name": "Really from Meta?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        440,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "6cd36cb3-a4b1-53f9-8eaf-4736706ceee7",
+              "leftValue": "={{ $json.headers['x-hub-signature-256'] === 'sha256=' + $json.signature }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "cc72ecec-69b4-5ecc-8fb9-f268dffde346",
+      "name": "Not from Meta",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        660,
+        560
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": false }",
+        "options": {
+          "responseCode": 403
+        }
+      }
+    },
+    {
+      "id": "ab54ec7e-4090-519b-b575-bffc891257ce",
+      "name": "Read the event",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        320
+      ],
+      "parameters": {
+        "operation": "fromJson",
+        "binaryPropertyName": "data",
+        "destinationKey": "event",
+        "options": {}
+      }
+    },
+    {
+      "id": "fc84d7a1-0ab7-50fc-831f-ed57536c1890",
+      "name": "What is it?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        880,
+        320
+      ],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "2d6fec58-ec09-50b8-b161-9c436f369237",
+                    "leftValue": "={{ $json.event.object }}",
+                    "rightValue": "page",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "page"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "26846338-858b-5851-a036-ada77d6487f6",
+                    "leftValue": "={{ $json.event.object }}",
+                    "rightValue": "whatsapp_business_account",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "whatsapp_business_account"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Something else"
+        }
+      }
+    },
+    {
+      "id": "9ac99262-d9ad-5893-8772-b6d7adb6e261",
+      "name": "Lead numbers",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        160
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9592569e-e754-5b20-aa83-4388aa77a591",
+              "name": "ids",
+              "value": "={{ ($json.event.entry ?? []).flatMap(e => e.changes ?? []).filter(c => c.field === 'leadgen').map(c => c.value.leadgen_id) }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c860b5cf-2be2-5289-b0e2-4361d4263fc9",
+      "name": "Each lead",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        160
+      ],
+      "parameters": {
+        "fieldToSplitOut": "ids",
+        "options": {}
+      }
+    },
+    {
+      "id": "31d0d10d-6ff9-5757-8219-a2d3a26ecdea",
+      "name": "Get the form answers",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        160
+      ],
+      "parameters": {
+        "hostUrl": "graph.facebook.com",
+        "httpRequestMethod": "GET",
+        "graphApiVersion": "v25.0",
+        "node": "={{ $json.ids }}",
+        "options": {
+          "fields": {
+            "field": [
+              {
+                "name": "id"
+              },
+              {
+                "name": "field_data"
+              },
+              {
+                "name": "created_time"
+              }
+            ]
+          }
+        }
+      },
+      "onError": "continueErrorOutput",
+      "notes": "Meta sends only a number. The answers are fetched here.",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "notesInFlow": true
+    },
+    {
+      "id": "949bb89c-d2e4-51a2-9e70-43b06440941e",
+      "name": "Save the ad lead",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1760,
+        80
+      ],
+      "parameters": {
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "select * from crm.save_lead($1::jsonb)",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify({ source: 'meta_ads', external_id: String($json.id), name: ($json.field_data?.find(x => x.name === 'full_name')?.values?.[0] ?? $json.field_data?.find(x => x.name === 'first_name')?.values?.[0] ?? ''), email: ($json.field_data?.find(x => x.name === 'email')?.values?.[0] ?? ''), phone: ($json.field_data?.find(x => x.name === 'phone_number')?.values?.[0] ?? ''), message: ($json.field_data ?? []).filter(x => !['full_name','first_name','last_name','email','phone_number'].includes(x.name)).map(x => x.name.replaceAll('_',' ') + ': ' + x.values.join(', ')).join('\\n') })] }}"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "9fb1f933-7104-59e9-b0fc-8a64ae39417b",
+      "name": "Lead received",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": true }",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "7cf090f5-0bc0-5993-b199-4d7212c49dc8",
+      "name": "Answer now",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        2200,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "LeadAnswer000001"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "notes": "Starts the answer at once. If this start is missed, the answer workflow looks for new leads every minute.",
+      "notesInFlow": true
+    },
+    {
+      "id": "052d42fe-ec12-55a2-97e7-b0097a6b25bc",
+      "name": "Meta, send it again",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1980,
+        240
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": false }",
+        "options": {
+          "responseCode": 500
+        }
+      }
+    },
+    {
+      "id": "31ccfa26-3823-5365-9c94-ade88ca91960",
+      "name": "Tell the team about the problem",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        240
+      ],
+      "parameters": {
+        "errorType": "errorMessage",
+        "errorMessage": "=A Meta lead could not be read or saved. Meta will send it again. {{ $json.error?.message ?? '' }}"
+      }
+    },
+    {
+      "id": "46aa0c1c-1ade-584c-8b9c-b7ddc5acdae1",
+      "name": "WhatsApp messages",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        480
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bfee0878-3652-5fba-aa0c-361bd200cee6",
+              "name": "messages",
+              "value": "={{ ($json.event.entry ?? []).flatMap(e => e.changes ?? []).flatMap(c => c.value?.messages ?? []) }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "9796f29f-e0f5-5083-9958-47096bdfaf6b",
+      "name": "WhatsApp received",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1320,
+        480
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": true }",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "713578e1-a543-5b26-84af-38464a73ff16",
+      "name": "Each message",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        480
+      ],
+      "parameters": {
+        "fieldToSplitOut": "messages",
+        "options": {}
+      }
+    },
+    {
+      "id": "562980fc-89a0-5eeb-a967-13714e41015e",
+      "name": "Stop the follow-ups",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1760,
+        480
+      ],
+      "parameters": {
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "select * from crm.incoming($1::jsonb)",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify({ channel: 'whatsapp', external_id: $json.messages.id, from: $json.messages.from, body: $json.messages.text?.body ?? $json.messages.button?.text ?? '(' + $json.messages.type + ')' })] }}"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "81c1b87a-597b-5998-93dc-e9a7d03cb88e",
+      "name": "Worth telling?",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        1980,
+        480
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "3845d471-87ef-5633-94e5-ff3ab932610a",
+              "leftValue": "={{ $json.what !== 'repeat' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "a6fd49e4-5a2c-5e88-964f-0c622871b830",
+      "name": "Team",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2200,
+        480
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8df8ae7c-5a77-5e40-93d1-08c726f578bc",
+              "name": "team_chat_id",
+              "value": "PASTE_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "79bf06ee-f435-5bb9-8d63-4df07015a4dc",
+              "name": "from_email",
+              "value": "Quillstone Renovations <hello@example.com>",
+              "type": "string"
+            },
+            {
+              "id": "4973a6c1-f5c9-51ea-9832-7982679f9f58",
+              "name": "owner_email",
+              "value": "owner@example.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "notes": "Edit these values once. Passwords go into Credentials.",
+      "notesInFlow": true
+    },
+    {
+      "id": "7361e712-a9ae-5dc7-beb0-39093745a85f",
+      "name": "Tell the team",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2420,
+        480
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.team_chat_id }}",
+        "text": "={{ (({ opt_out: 'Asked us to stop: ', unknown: 'WhatsApp from a new number: ' }[$json.what] ?? 'Customer replied on WhatsApp: ') + ($json.name ?? '') + ', +' + $('Each message').item.json.messages.from + '\\n\\n' + $json.body).slice(0, 3500).replaceAll('&', '&amp;').replaceAll('<', '&lt;') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "e3a83038-e7f5-5b72-8504-f18c96a1ce36",
+      "name": "Email the team",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2640,
+        560
+      ],
+      "parameters": {
+        "resource": "email",
+        "operation": "send",
+        "fromEmail": "={{ $('Team').first().json.from_email }}",
+        "toEmail": "={{ $('Team').first().json.owner_email }}",
+        "subject": "Telegram is down. Message for you",
+        "emailFormat": "text",
+        "text": "={{ ({ opt_out: 'Asked us to stop: ', unknown: 'WhatsApp from a new number: ' }[$('Team').item.json.what] ?? 'Customer replied on WhatsApp: ') + ($('Team').item.json.name ?? '') + ', +' + $('Each message').item.json.messages.from + '\\n\\n' + $('Team').item.json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "a97b6352-afe5-5340-b420-d0da7d716c2c",
+      "name": "Not for us",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1100,
+        640
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": true }",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Meta checks the address": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Right word?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Right word?": {
+      "main": [
+        [
+          {
+            "node": "Confirm",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Refuse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event from Meta": {
+      "main": [
+        [
+          {
+            "node": "Calculate the signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate the signature": {
+      "main": [
+        [
+          {
+            "node": "Really from Meta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Really from Meta?": {
+      "main": [
+        [
+          {
+            "node": "Read the event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Not from Meta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the event": {
+      "main": [
+        [
+          {
+            "node": "What is it?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What is it?": {
+      "main": [
+        [
+          {
+            "node": "Lead numbers",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WhatsApp messages",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Not for us",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead numbers": {
+      "main": [
+        [
+          {
+            "node": "Each lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Each lead": {
+      "main": [
+        [
+          {
+            "node": "Get the form answers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the form answers": {
+      "main": [
+        [
+          {
+            "node": "Save the ad lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Meta, send it again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save the ad lead": {
+      "main": [
+        [
+          {
+            "node": "Lead received",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Meta, send it again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead received": {
+      "main": [
+        [
+          {
+            "node": "Answer now",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meta, send it again": {
+      "main": [
+        [
+          {
+            "node": "Tell the team about the problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp messages": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp received",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp received": {
+      "main": [
+        [
+          {
+            "node": "Each message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Each message": {
+      "main": [
+        [
+          {
+            "node": "Stop the follow-ups",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stop the follow-ups": {
+      "main": [
+        [
+          {
+            "node": "Worth telling?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Worth telling?": {
+      "main": [
+        [
+          {
+            "node": "Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Team": {
+      "main": [
+        [
+          {
+            "node": "Tell the team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tell the team": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Email the team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Chicago",
+    "saveDataSuccessExecution": "all",
+    "errorWorkflow": "LeadErrors000001"
+  },
+  "pinData": {}
+}

@@ -1,0 +1,388 @@
+{
+  "id": "LeadFollowUp0001",
+  "name": "Leads 5: follow-ups",
+  "nodes": [
+    {
+      "id": "de7cefb2-cdde-5329-948c-25e5d83c9ae1",
+      "name": "Every 5 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "215ff2f2-44e7-50c1-b2f7-dd6127fa7dfa",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        200
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f7fa3f87-2baf-5c1b-aab8-581bc6c009b2",
+              "name": "from_email",
+              "value": "Quillstone Renovations <hello@example.com>",
+              "type": "string"
+            },
+            {
+              "id": "1d15be05-5d13-58d5-973a-6fa46d1feb69",
+              "name": "signature",
+              "value": "Quillstone Renovations\n+1 (512) 555-0177\n100 Example Street, Austin, TX\n\nIf you do not want more emails from us, reply STOP.",
+              "type": "string"
+            },
+            {
+              "id": "68ab4483-5aa6-58a1-90cc-d65be9afdc5b",
+              "name": "timezone",
+              "value": "America/Chicago",
+              "type": "string"
+            },
+            {
+              "id": "dcc03430-589e-5bfc-92b1-be8b6c6ba7b9",
+              "name": "work_from_hour",
+              "value": 9,
+              "type": "number"
+            },
+            {
+              "id": "5298d004-babd-5535-9ac2-7de9ac0fc9b7",
+              "name": "work_to_hour",
+              "value": 18,
+              "type": "number"
+            },
+            {
+              "id": "85653963-8ad3-561a-898b-8e680aafd18f",
+              "name": "work_days_per_week",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "849f203b-527b-5ead-92f0-599608f456e6",
+              "name": "whatsapp_phone_number_id",
+              "value": "PASTE_PHONE_NUMBER_ID",
+              "type": "string"
+            },
+            {
+              "id": "d4a67579-23d3-5e92-b82b-3fa8ecc41471",
+              "name": "whatsapp_template_language",
+              "value": "en_US",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "notes": "Edit these values once. Passwords go into Credentials.",
+      "notesInFlow": true
+    },
+    {
+      "id": "af7571e9-8b2a-5a32-b733-ee2e78f2fbf5",
+      "name": "Due follow-ups",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        440,
+        200
+      ],
+      "parameters": {
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "select * from crm.claim_follow_ups($1, $2::int, $3::int, $4::int)",
+        "options": {
+          "queryReplacement": "={{ [$json.timezone, $json.work_from_hour, $json.work_to_hour, $json.work_days_per_week] }}"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "notes": "Only people who did not answer, only in working hours. Texts and days are in the table crm.steps.",
+      "notesInFlow": true
+    },
+    {
+      "id": "59dc823b-3d52-5b22-bb89-7700abcb5748",
+      "name": "Which channel?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        680,
+        200
+      ],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "7024e0f7-e172-55a9-b235-f84c64683754",
+                    "leftValue": "={{ $json.channel }}",
+                    "rightValue": "email",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "email"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "b286299b-2e20-506e-86a1-a1e483a7bba7",
+                    "leftValue": "={{ $json.channel }}",
+                    "rightValue": "whatsapp",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "whatsapp"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "3a43f0cf-3590-5e82-84f9-5cb5115fd24e",
+      "name": "Send the email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        920,
+        80
+      ],
+      "parameters": {
+        "resource": "email",
+        "operation": "send",
+        "fromEmail": "={{ $('Settings').first().json.from_email }}",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.body.replaceAll('{name}', $json.name).replaceAll('{signature}', $('Settings').first().json.signature) }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "1f1ac547-0e38-5826-b665-0a100d3c326d",
+      "name": "Send the WhatsApp template",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        920,
+        320
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendTemplate",
+        "phoneNumberId": "={{ $('Settings').first().json.whatsapp_phone_number_id }}",
+        "recipientPhoneNumber": "={{ $json.phone }}",
+        "template": "={{ $json.body + '|' + $('Settings').first().json.whatsapp_template_language }}",
+        "components": {
+          "component": [
+            {
+              "type": "body",
+              "bodyParameters": {
+                "parameter": [
+                  {
+                    "type": "text",
+                    "text": "={{ $json.name }}"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "onError": "continueErrorOutput",
+      "notes": "WhatsApp allows only approved templates here. The template name is in crm.steps.",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "notesInFlow": true
+    },
+    {
+      "id": "2e1668f0-70f4-570b-b80e-e27ddb4c0eb2",
+      "name": "Sent, plan the next one",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1180,
+        120
+      ],
+      "parameters": {
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "select crm.message_sent($1::bigint)",
+        "options": {
+          "queryReplacement": "={{ [$('Due follow-ups').item.json.message_id] }}"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "5d0de649-df2a-53ac-9a42-ff3a6bf8b2b8",
+      "name": "Not sent, try later",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1180,
+        320
+      ],
+      "parameters": {
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "select crm.message_failed($1::bigint)",
+        "options": {
+          "queryReplacement": "={{ [$('Due follow-ups').item.json.message_id] }}"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Every 5 minutes": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Due follow-ups",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Due follow-ups": {
+      "main": [
+        [
+          {
+            "node": "Which channel?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Which channel?": {
+      "main": [
+        [
+          {
+            "node": "Send the email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send the WhatsApp template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send the email": {
+      "main": [
+        [
+          {
+            "node": "Sent, plan the next one",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Not sent, try later",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send the WhatsApp template": {
+      "main": [
+        [
+          {
+            "node": "Sent, plan the next one",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Not sent, try later",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Chicago",
+    "saveDataSuccessExecution": "all",
+    "errorWorkflow": "LeadErrors000001"
+  },
+  "pinData": {}
+}

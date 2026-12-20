@@ -1,0 +1,347 @@
+{
+  "id": "LeadInbox0000001",
+  "name": "Leads 3: email inbox",
+  "nodes": [
+    {
+      "id": "4d48600a-2c19-5229-8bfe-9f1808da930d",
+      "name": "New email",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "mailbox": "INBOX",
+        "postProcessAction": "read",
+        "format": "resolved",
+        "dataPropertyAttachmentsPrefixName": "attachment_",
+        "options": {
+          "customEmailConfig": "[\"UNSEEN\"]"
+        }
+      }
+    },
+    {
+      "id": "8e3d42ad-e7b3-59c0-bd72-c10003cae871",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        200
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cc48ba67-e108-5964-97c3-43af7b3aa495",
+              "name": "team_chat_id",
+              "value": "PASTE_TELEGRAM_CHAT_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "notes": "Edit these values once. Passwords go into Credentials.",
+      "notesInFlow": true
+    },
+    {
+      "id": "532a0823-e9a7-5347-a42f-6772ee711696",
+      "name": "Who is it?",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        440,
+        200
+      ],
+      "parameters": {
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "select * from crm.incoming($1::jsonb)",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify({ channel: 'email', external_id: $json.messageId ?? '', from: $json.from?.value?.[0]?.address ?? '', subject: $json.subject ?? '', body: $json.text ?? '', auto: /auto-(replied|generated)/i.test(($json.headers ?? {})['auto-submitted'] ?? '') || /bulk|junk|auto_reply/i.test(($json.headers ?? {})['precedence'] ?? '') || /^(mailer-daemon|postmaster|no-?reply)@/i.test($json.from?.value?.[0]?.address ?? '') })] }}"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "3d899318-2611-5968-90f2-3faf08146399",
+      "name": "What is it?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        660,
+        160
+      ],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "57dcd011-c49e-5752-adef-d5e2abedcdb2",
+                    "leftValue": "={{ $json.what }}",
+                    "rightValue": "unknown",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "unknown"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "1a693b16-74c4-54a2-abf5-b6be869cb5f4",
+                    "leftValue": "={{ $json.what }}",
+                    "rightValue": "reply",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "reply"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "4db34d65-9aa1-51cd-aca8-2a40942c31bd",
+                    "leftValue": "={{ $json.what }}",
+                    "rightValue": "opt_out",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "opt_out"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Automatic or repeated"
+        }
+      },
+      "notes": "The follow-ups are already stopped here.",
+      "notesInFlow": true
+    },
+    {
+      "id": "77ff4bb4-ea09-521b-a1c3-7598247409dd",
+      "name": "Save as a new lead",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        900,
+        0
+      ],
+      "parameters": {
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "select * from crm.save_lead($1::jsonb)",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify({ source: 'email', external_id: $('New email').item.json.messageId, name: $('New email').item.json.from.value[0].name, email: $('New email').item.json.from.value[0].address, message: ($('New email').item.json.subject ?? '') + '\\n\\n' + ($json.body ?? '') })] }}"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "18c04aa6-b7f5-56f6-91a0-73a44d61d1b3",
+      "name": "Answer now",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1140,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "LeadAnswer000001"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueRegularOutput",
+      "notes": "Starts the answer at once. If this start is missed, the answer workflow looks for new leads every minute.",
+      "notesInFlow": true
+    },
+    {
+      "id": "bdbaeae4-eb53-593e-9076-318d9c405c29",
+      "name": "Customer replied",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        900,
+        200
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Settings').first().json.team_chat_id }}",
+        "text": "={{ ('Customer replied: ' + ($json.name || 'no name') + ', ' + $('New email').item.json.from.value[0].address + '\\n\\n' + $json.body + '\\n\\nThe follow-ups are stopped. Please answer from your inbox.').slice(0, 3500).replaceAll('&', '&amp;').replaceAll('<', '&lt;') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "38cd1efe-ab0b-5ee1-92e9-ccd6cad05407",
+      "name": "Customer asked us to stop",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        900,
+        380
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Settings').first().json.team_chat_id }}",
+        "text": "={{ ('Asked for no more emails: ' + $('New email').item.json.from.value[0].address + '. The follow-ups are stopped.').slice(0, 3500).replaceAll('&', '&amp;').replaceAll('<', '&lt;') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "New email": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Who is it?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Who is it?": {
+      "main": [
+        [
+          {
+            "node": "What is it?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What is it?": {
+      "main": [
+        [
+          {
+            "node": "Save as a new lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Customer replied",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Customer asked us to stop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save as a new lead": {
+      "main": [
+        [
+          {
+            "node": "Answer now",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Chicago",
+    "saveDataSuccessExecution": "all",
+    "errorWorkflow": "LeadErrors000001"
+  },
+  "pinData": {}
+}
